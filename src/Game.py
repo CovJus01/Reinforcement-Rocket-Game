@@ -34,6 +34,8 @@ class Game:
     #Run Game logic
     def on_loop(self):
         self.event_handler.execEvents()
+        self.rocket.update()
+        self.world.set_offset(self.rocket.getPos())
 
     #Run Game rendering
     def render(self):

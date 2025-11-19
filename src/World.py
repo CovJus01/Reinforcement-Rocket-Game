@@ -9,6 +9,7 @@ class World:
         self.block_h = 50
         self.block_w = 50
         self.blocks = [[0]*width]*height
+        self.offset = (0, 0)
         self.id = id
 
     #Import existing world line by line into this world's blocks
@@ -45,12 +46,18 @@ class World:
 
         for y in range(self.height):
             for x in range(self.width):
-                match self.blocks[y][x]:
-                    case 0:
-                        pygame.draw.rect(surface, "blue", (x*self.block_w,y*self.block_h,self.block_w,self.block_h))
-                    case 1:
-                        pygame.draw.rect(surface, "gray", (x*self.block_w,y*self.block_h,self.block_w,self.block_h))
-                    case _:
-                        continue
+                self.render_block(surface, x, y)
 
+    def render_block(self, surface, x, y) -> None:
+        pos_x = x + self.offset[0]
+        pos_y = y + self.offset[1]
+        match self.blocks[y][x]:
+            case 0:
+                pygame.draw.rect(surface, "blue", (pos_x, pos_y ,self.block_w,self.block_h))
+            case 1:
+                pygame.draw.rect(surface, "gray", (pos_x, pos_y ,self.block_w,self.block_h))
+            case _:
+                raise Exception("Not a valid block type")
 
+    def set_offset(self, offset):
+        self.offset = offset

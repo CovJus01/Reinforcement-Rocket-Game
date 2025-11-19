@@ -8,8 +8,8 @@ class EventHandler:
         self.eventList = []
         self.game = game
         self.eventStates = {
-          "KEY_D": {"val": 0, "function": self.game.rocket.setThruster_R},
-            "KEY_A": {"val": 0, "function": self.game.rocket.setThruster_L}
+            "KEY_D": {"val": 0, "function": self.game.rocket.setThruster_R},
+            "KEY_A": {"val": 0, "function": self.game.rocket.setThruster_L},
         }
 
     def updateEvents(self):

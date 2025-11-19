@@ -3,12 +3,12 @@ import math
 
 class Rocket:
 
-      def __init__(self, id):
+    def __init__(self, id):
 
         #Object Params
         self.id = id
-        self.surface = pygame.Surface((self.size[0], self.size[1]), pygame.SRCALPHA)
         self.size = (50, 150)
+        self.surface = pygame.Surface((self.size[0], self.size[1]), pygame.SRCALPHA)
         self.thrusters = {"right": 0, "left":0}
 
         #Physics Related
@@ -20,56 +20,57 @@ class Rocket:
         #Initial functions
         self.drawRocket()
 
-      def getPos(self):
+    def getPos(self):
         return self.pos
 
-      def getSize(self):
+    def getSize(self):
         return self.size
 
-      def getVelocity(self):
+    def getVelocity(self):
         return self.velocity
 
-      def getAcceleration(self):
+    def getAcceleration(self):
         return self.acceleration
 
-      def getAngle(self):
+    def getAngle(self):
         return self.angle
 
-      def setPosX(self, posX):
-        self.pos[0] = posX
+    def setPos(self, pos):
+        self.pos = pos
 
-      def setPosY(self, posY):
-        self.pos[1] = posY
-
-      def setSize(self, size):
+    def setSize(self, size):
         self.size = size
 
-      def setVelocity(self, velocity):
+    def setVelocity(self, velocity):
         self.velocity = velocity
 
-      def setAcceleration(self, acceleration):
+    def setAcceleration(self, acceleration):
         self.acceleration = acceleration
 
-      def setAngle(self, angle):
+    def setAngle(self, angle):
         self.angle = angle
 
-      def addAngle(self):
+    def addAngle(self):
         self.angle += 1
 
-      def subAngle(self):
+    def subAngle(self):
         self.angle -= 1
 
-      def setThruster_L(self, state):
-            self.thrusters["left"] = state
-            if(state):
-                self.addAngle()
+    def setThruster_L(self, state):
+        self.thrusters["left"] = state
+        if(state):
+            self.addAngle()
+            v = self.getVelocity()
+            self.setVelocity([v[0] + 1, v[1] + 1])
 
-      def setThruster_R(self, state):
-            self.thrusters["right"] = state
-            if(state):
-                self.subAngle()
+    def setThruster_R(self, state):
+        self.thrusters["right"] = state
+        if(state):
+            self.subAngle()
+            v = self.getVelocity()
+            self.setVelocity([v[0] + 1, v[1] + 1])
 
-      def render(self, surface):
+    def render(self, surface):
         #Get Surface Dimensions
         surfaceDim = surface.get_size()
         x = surfaceDim[0]/2
@@ -81,7 +82,7 @@ class Rocket:
 
         surface.blit(rotated, position)
 
-      def drawRocket(self):
+    def drawRocket(self):
         pygame.draw.ellipse(self.surface, "red",(0,0,self.size[0],self.size[1]))
         pygame.draw.polygon(self.surface, "grey", [(0,140),(15, 150) ,(15,140), (10, 130)])
         pygame.draw.polygon(self.surface, "grey", [(50,140),(35, 150) ,(35,140), (40, 130)])
@@ -90,7 +91,7 @@ class Rocket:
         pygame.draw.circle(self.surface, "grey" , (25, 90) , 10)
         pygame.draw.circle(self.surface, "blue" , (25, 90) , 7)
 
-      def drawThrusters(self):
+    def drawThrusters(self):
         if (self.thrusters["left"] == 1):
             pygame.draw.polygon(self.surface, "orange", [(0,140), (15,150), (0,150)])
         else:
@@ -101,3 +102,12 @@ class Rocket:
         else:
             pygame.draw.polygon(self.surface, "blue", [(50,140), (35,150), (50,150)])
 
+    def update(self):
+        v = self.getVelocity()
+        p = self.getPos()
+
+        update_x = p[0] + v[0]
+        update_y = p[1] + v[1]
+
+        self.setPos((update_x, update_y))
+        
