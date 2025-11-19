@@ -12,10 +12,12 @@ class Rocket:
         self.thrusters = {"right": 0, "left":0}
 
         #Physics Related
-        self.angle = 90
+        self.angle = 0
         self.pos = (0.0,0.0) #x, y
         self.velocity = [0.0,0.0] #Vx , Vy
-        self.acceleration = [0.0,0.0,0.0] #Ax, Ay, Aw
+        self.acceleration = [0.0,0.0] #Ax, Ay, Aw (leaving this out for now)
+        self._max_velocity = 10
+        self._thruster_angle = 25
 
         #Initial functions
         self.drawRocket()
@@ -51,24 +53,16 @@ class Rocket:
         self.angle = angle
 
     def addAngle(self):
-        self.angle += 1
+        self.angle += 4
 
     def subAngle(self):
-        self.angle -= 1
+        self.angle -= 4
 
     def setThruster_L(self, state):
         self.thrusters["left"] = state
-        if(state):
-            self.addAngle()
-            v = self.getVelocity()
-            self.setVelocity([v[0] + 1, v[1] + 1])
 
     def setThruster_R(self, state):
         self.thrusters["right"] = state
-        if(state):
-            self.subAngle()
-            v = self.getVelocity()
-            self.setVelocity([v[0] + 1, v[1] + 1])
 
     def render(self, surface):
         #Get Surface Dimensions
@@ -80,7 +74,11 @@ class Rocket:
         rotated = pygame.transform.rotate(self.surface, self.angle)
         position = rotated.get_rect(center=(x,y))
 
+        velocity = pygame.Surface((self.size[0], self.size[1]), pygame.SRCALPHA)
+        self.drawVelocity(velocity)
+        v_pos = velocity.get_rect(center=(x,y))
         surface.blit(rotated, position)
+        surface.blit(velocity,v_pos)
 
     def drawRocket(self):
         pygame.draw.ellipse(self.surface, "red",(0,0,self.size[0],self.size[1]))
@@ -102,12 +100,47 @@ class Rocket:
         else:
             pygame.draw.polygon(self.surface, "blue", [(50,140), (35,150), (50,150)])
 
+    def drawVelocity(self, surface):
+        v = self.getVelocity()
+        x = 10 * v[0]
+        y = 10 * v[1]
+        pygame.draw.line(surface, "green", (25, 75), (25, 75 - y), width=2)
+        pygame.draw.line(surface, "purple", (25, 75), (25 - x, 75), width=2)
+
     def update(self):
+        a = self.getAcceleration()
         v = self.getVelocity()
         p = self.getPos()
+        degrees = self.getAngle()
+        theta = math.pi * degrees / 180
+        thrusters = self.thrusters
+
+        update_degrees = degrees
+        if thrusters["right"] and thrusters["left"]:
+            ax = math.sin(theta) * 1.4
+            ay = math.cos(theta) * 1.4
+        elif thrusters["right"]:
+            angle = theta + self._thruster_angle
+            ax = math.sin(angle) * 1
+            ay = math.cos(angle) * 1
+            update_degrees = degrees - 4
+        elif thrusters["left"]:
+            angle = theta - self._thruster_angle
+            ax = math.sin(angle) * 1
+            ay = math.cos(angle) * 1
+            update_degrees = degrees + 4
+        else:
+            ax = 0
+            ay = 0
 
         update_x = p[0] + v[0]
         update_y = p[1] + v[1]
+        update_vx = min(a[0] + v[0], self._max_velocity)
+        update_vy = min(a[1] + v[1], self._max_velocity)
 
+        self.setAngle(update_degrees)
+        self.setAcceleration([ax, ay])
+        self.setVelocity([update_vx, update_vy])
         self.setPos((update_x, update_y))
+
         
