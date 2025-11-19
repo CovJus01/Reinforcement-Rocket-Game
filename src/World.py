@@ -11,6 +11,8 @@ class World:
         self.blocks = [[0]*width]*height
         self.offset = (0, 0)
         self.id = id
+        self.surface = pygame.Surface((self.width*50, self.height*50), pygame.SRCALPHA)
+        self.init_world()
 
     #Import existing world line by line into this world's blocks
     def importWorld(self, filename):
@@ -21,9 +23,7 @@ class World:
             for line in world_file:
                 world_load.append([int(block) for block in line.split(",")[:-1]])
             self.blocks = world_load
-
-
-
+            self.init_world()
 
     #Save the existing world into a specific ID txt file
     def saveWorld(self):
@@ -41,21 +41,27 @@ class World:
     def printBlocks(self):
         print(self.blocks)
 
-    #Render each block according to its value
-    def render(self, surface):
-
+    def init_world(self):
         for y in range(self.height):
             for x in range(self.width):
-                self.render_block(surface, x, y)
+                self.render_block(x, y)
+        
+    #Render each block according to its value
+    def render(self, surface):
+        surfaceDim = surface.get_size()
+        x = surfaceDim[0]/2 + self.offset[0]
+        y = surfaceDim[1]/2 + self.offset[1]
+        position = self.surface.get_rect(center=(x,y))
+        surface.blit(self.surface, position)
 
-    def render_block(self, surface, x, y) -> None:
-        pos_x = x + self.offset[0]
-        pos_y = y + self.offset[1]
+    def render_block(self, x, y) -> None:
+        pos_x = self.block_w * x
+        pos_y = self.block_h * y
         match self.blocks[y][x]:
             case 0:
-                pygame.draw.rect(surface, "blue", (pos_x, pos_y ,self.block_w,self.block_h))
+                pygame.draw.rect(self.surface, "blue", (pos_x, pos_y ,self.block_w,self.block_h))
             case 1:
-                pygame.draw.rect(surface, "gray", (pos_x, pos_y ,self.block_w,self.block_h))
+                pygame.draw.rect(self.surface, "gray", (pos_x, pos_y ,self.block_w,self.block_h))
             case _:
                 raise Exception("Not a valid block type")
 

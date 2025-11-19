@@ -16,7 +16,8 @@ class Rocket:
         self.pos = (0.0,0.0) #x, y
         self.velocity = [0.0,0.0] #Vx , Vy
         self.acceleration = [0.0,0.0] #Ax, Ay, Aw (leaving this out for now)
-        self._max_velocity = 10
+        self._acceleration_rate = 0.05
+        self._max_velocity = 7
         self._thruster_angle = 25
 
         #Initial functions
@@ -117,17 +118,17 @@ class Rocket:
 
         update_degrees = degrees
         if thrusters["right"] and thrusters["left"]:
-            ax = math.sin(theta) * 1.4
-            ay = math.cos(theta) * 1.4
+            ax = math.sin(theta) * self._acceleration_rate * 1.4
+            ay = math.cos(theta) * self._acceleration_rate * 1.4
         elif thrusters["right"]:
             angle = theta + self._thruster_angle
-            ax = math.sin(angle) * 1
-            ay = math.cos(angle) * 1
+            ax = math.sin(angle) * self._acceleration_rate
+            ay = math.cos(angle) * self._acceleration_rate
             update_degrees = degrees - 4
         elif thrusters["left"]:
             angle = theta - self._thruster_angle
-            ax = math.sin(angle) * 1
-            ay = math.cos(angle) * 1
+            ax = math.sin(angle) * self._acceleration_rate
+            ay = math.cos(angle) * self._acceleration_rate
             update_degrees = degrees + 4
         else:
             ax = 0
@@ -135,8 +136,11 @@ class Rocket:
 
         update_x = p[0] + v[0]
         update_y = p[1] + v[1]
-        update_vx = min(a[0] + v[0], self._max_velocity)
-        update_vy = min(a[1] + v[1], self._max_velocity)
+        update_vx = a[0] + v[0]
+        update_vy = a[1] + v[1]
+
+        update_vx = min(update_vx, self._max_velocity) if update_vx > 0 else max(update_vx, -self._max_velocity)
+        update_vy = min(update_vy, self._max_velocity) if update_vy > 0 else max(update_vy, -self._max_velocity)
 
         self.setAngle(update_degrees)
         self.setAcceleration([ax, ay])
